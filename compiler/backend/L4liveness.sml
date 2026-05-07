@@ -12,8 +12,8 @@ struct
 
   type BlockMap = L4utils.BlockMap
   type CFG = L4utils.CFG
-  type EdgeArgs = L4cfg.EdgeArgs
-  type EdgeArgsMap = L4cfg.EdgeArgsMap
+  type EdgeArgs = L4utils.EdgeArgs
+  type EdgeArgsMap = L4utils.EdgeArgsMap
 
   type Liveness =
     { boundary_by_block : Boundary Intmap.intmap
@@ -180,10 +180,10 @@ struct
 
   fun analyze
     (blocks : L4.block list, cfg : CFG, edge_args : EdgeArgsMap)
-    : Result =
+    : Liveness =
     let
       val block_map = L4utils.map_id_to_block blocks
-      val boundary_by_block : Boundary Intmap.intmap =
+      val boundary_by_block =
         Intmap.map (fn (_, block) => build_boundary block) block_map
 
       (* Block-level liveness solved by fixed point over the CFG. *)

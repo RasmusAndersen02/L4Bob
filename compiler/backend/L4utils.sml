@@ -118,12 +118,4 @@ struct
         block_map
     end
 
-
-
-
-
-
-
-
-
 end

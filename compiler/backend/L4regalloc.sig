@@ -1,15 +1,17 @@
 signature L4regalloc =
 sig
   type Var = L4utils.Var
+  type VarSet = L4utils.VarSet
   type Reg = int
   type IGraph = L4interference.IGraph
-  type Preference = L4interference.Preference
+  type Pref = L4interference.Pref
+  type EdgeArgsMap = L4utils.EdgeArgsMap
 
-  type Allocation = (Var, Reg) Binarymap.dict
+  type Node = Var * VarSet
+  type Stack = Node list
 
-  val empty_allocation : unit -> Allocation
+  type Alloc = (Var, Reg) Binarymap.dict
 
-  (* [num_regs] is number of available physical registers. *)
-  (* Returns allocation and list of spilled variables. *)
-  val color : IGraph * Preference list * int -> Allocation * Var list
+  val build_stack : IGraph * int * Stack -> Stack
+  val graph_coloring : Stack * int * EdgeArgsMap * L4.block list -> Alloc
 end

@@ -31,7 +31,7 @@ fun run_for_function (function_name : string, blocks : L4.block list) : unit =
     val cfg = L4cfg.build_cfg blocks
     val edge_args = L4cfg.build_edge_args (block_map, cfg)
     val liveness = L4liveness.analyze (blocks, cfg, edge_args)
-    val graph = L4interference.build_instr_mapping (#instr_live liveness)
+    val graph = L4interference.interference (#instr_live liveness)
     val _ = print ("Function: " ^ function_name ^ "\n")
   in
     print_graph graph

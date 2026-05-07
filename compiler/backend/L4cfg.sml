@@ -9,7 +9,8 @@ struct
 
   type BlockMap = L4utils.BlockMap
   type CFG = L4utils.CFG
-  type EdgeArgs = L4utils.EdgeArgs
+
+  type EdgeArgs = (L4.decl * L4.decl) list 
   type EdgeArgsMap = (TID, EdgeArgs) Binarymap.dict
 
 
