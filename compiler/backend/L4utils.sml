@@ -61,7 +61,9 @@ struct
   fun from_decllist_to_varset (decls : L4.decl list) : VarSet =
     from_varlist_to_varset (from_decllist_to_varlist decls)
 
-  (*getters*)
+fun int_xor (a:int, b:int) = 
+    Word.toInt(Word.xorb(Word.fromInt a, Word.fromInt b));  (*getters*)
+
 
   fun get_block_labels (block : L4.block, Entries : Dir) : Label list =
       let val ((entry_labels, _, _), _, _) = block in entry_labels end

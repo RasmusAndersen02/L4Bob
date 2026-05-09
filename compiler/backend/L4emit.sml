@@ -3,6 +3,15 @@ struct
   type Var = L4utils.Var
   type Reg = L4regalloc.Reg
   type Alloc = L4regalloc.Alloc
+  val NumRegs = 15
+  val Reg0 = 0
+  val RegControl = 1
+  val RegConst = 2
+  val RegInter = 3
+  val RegKill = 4
+  val RegStack = 5
+
+  datatype Arg = RegArg of Reg | ConstArg of int
 
   datatype InstrSig=
       BinArith of string * Reg * Reg
@@ -14,67 +23,37 @@ struct
     | Exch of string * Reg * Reg
     | Lbl of string
 
-  fun instr_emit (BinArith (keyword, regd, regs)) : string =
-      keyword ^ " " ^ "reg" ^ Int.toString regd ^ ", " ^ "reg" ^ Int.toString regs
-    | instr_emit (UniArith (keyword, regd)) = 
-      keyword ^ " " ^ "reg" ^ Int.toString regd
-    | instr_emit (ImmArith (keyword, regd, imm)) =
-      keyword ^ " " ^ "reg" ^ Int.toString regd ^ ", " ^ Int.toString imm
-    | instr_emit (BranchReg (keyword, regd)) = 
-      keyword ^ " " ^ "reg" ^ Int.toString regd
-    | instr_emit (BranchOff (keyword, ref)) = 
-      keyword ^ " " ^ ref
-    | instr_emit (BranchRegOff (keyword, regd, ref)) = 
-      keyword ^ " " ^ "reg" ^ Int.toString regd ^ ", " ^ ref
-    | instr_emit (Exch (keyword, regd, rega)) = 
-      keyword ^ " " ^ "reg" ^ Int.toString regd ^ ", " ^ "reg" ^ Int.toString rega 
-      
-  fun instr_map (operator: string, dRegs: Reg list, sRegs: Reg list) : InstrSig =
-    case operator of 
-      "+" => BinArith ("ADD", hd dRegs, hd sRegs)
-    | "-" => BinArith ("SUB", hd dRegs, hd sRegs)
-    | "rol1" => [UniArith ("MUL2", hd dRegs)
-    | "ror1" => [UniArith ("DIV2", hd dRegs)
-    | _ => NONE
+  val alloc= L4regalloc.build_alloc
+  val lbl_counter = ref 0
 
-  fun emit_prim (instr: L4.Prim (op, in_args, ro_args, out_args,_), alloc: Alloc) : InstrSig =
+  fun gen_lbl (prefix : string) : string =
     let
-      val in_vars_list = L4utils.from_decllist_to_varlist in_args
-      val ro_vars_list = L4utils.from_decllist_to_varlist ro_args
-      val out_vars_list = L4utils.from_decllist_to_varlist out_args
+      val n = !lbl_counter
+      val _ = lbl_counter := n + 1
     in
-      []
-  end
-
-
-(*Contract: reg_c has to be 0 on entry*)
-  fun emit_entry (block : L4.block) : InstrSig list =
-    let
-      val lbls = L4utils.get_block_labels (block, Entries)
-      fun go ([], accum) = List.rev (UniArith ("NEG", reg_c) :: accum)
-        | go (lbl::rest, accum) =
-            go (rest,
-                UniArith ("SUB1", reg_c)
-                :: BranchRegOff ("BGEZ", reg_c, lbl ^ "s")
-                :: Lbl (lbl ^ "d")
-                :: acc)
-    in
-      go (lbls, [])
+      prefix ^ "_" ^ Int.toString n
     end
 
-  fun emit_exit (block : L4.block) : InstrSig list =
-    let
-      val lbls = L4utils.get_block_labels (block, Exits)
-      fun go ([], acc) = List.rev acc
-        | go (lbl::rest, acc) =
-            go (rest,
-                UniArith ("ADD1", reg_c)
-                :: BranchRegOff ("BGEZ", reg_c, lbl ^ "d")
-                :: Lbl (lbl ^ "s")
-                :: acc)
-    in
-      UniArith ("NEG", reg_c) :: go (lbls, [])
-    end
+  fun get_arg (decl : L4.decl) : Arg =
+    case decl of
+      L4.ConstD (num, _) =>
+        (case Int.fromString num of
+           SOME n => ConstArg n
+         | NONE => raise Fail ("Bad integer constant: " ^ num))
+    | L4.VarD (var, _) =>
+        (case Binarymap.peek (alloc, var) of
+           SOME r => RegArg r
+         | NONE => raise Fail ("Unallocated variable: " ^ var))
+
+  fun xor_swap_regs (r1 : Reg, r2 : Reg) : InstrSig list =
+    if r1 = r2 then []
+    else
+      [ BinArith ("XOR", r1, r2),
+        BinArith ("XOR", r2, r1),
+        BinArith ("XOR", r1, r2) ]
+
+(* ____________________ Prims _________________________ *)
+
 
 
 

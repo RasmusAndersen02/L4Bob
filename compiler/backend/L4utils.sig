@@ -51,6 +51,8 @@ sig
   (* orders *)
   val tuple_id_ord : TID * TID -> order
 
+  val int_xor : int * int -> int 
+
   (* initializers *)
   val ini_varset : unit -> VarSet
   val ini_tid_map : unit -> (TID, 'a) Binarymap.dict
