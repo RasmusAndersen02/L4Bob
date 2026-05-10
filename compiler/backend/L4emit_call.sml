@@ -1,64 +1,21 @@
-structure L4emit_call :> L4emit_call =
+structure L4emit_call =
 struct
+  open L4emit_core
+  type InstrInfo = L4utils.InstrInfo
+  type Alloc = L4regalloc.Alloc
+  type Reg = L4regalloc.Reg
 
-  val alloc = L4emit.alloc
+  type Arg = L4emit_core.Arg
+  type InstrSig = L4emit_core.InstrSig
 
-  fun emit_call (prog: L4.program, instr_info: InstrInfo) =
-    let
-      val instr = #instr instr_info
-      val (callee_name, in_args, ro_args, out_args) = 
-        case #instr instr_info of
-          L4.Call (f_name, in_a, ro_a, out_a, _) => (f_name, in_a, ro_a, out_a)
-        | L4.Prim _ => raise Fail "emit_call: used on Prim"
-        | L4.Uncall _ => raise Fail "emit_call: used on Uncall"
+  val NumRegs = 15
+  val Reg0 = 0
+  val RegControl = 1
+  val RegConst = 2
+  val RegInter = 3
+  val RegKill = 4
+  val RegStack = 5
 
-      val in_regs = List.map 
-        (fn decl => L4emit.get_arg (decl))
-        in_args
-      val ro_regs = List.map 
-        (fn decl => L4emit.get_arg (decl))
-        ro_args
-      val out_regs = List.map 
-        (fn decl => L4emit.get_arg (decl))
-        out_args
-
-      val live_vars = #live_in (#lv instr_info)
-      val used_vars = L4utils.from_decllist_to_varset (in_args @ ro_args)
-      val spilled_vars = Binaryset.difference (live_vars, used_vars)
-      val spilled_regs = Binaryset.foldl
-        (fn (spill_var, accum) => 
-          case Binarymap.peek (alloc, spill_var) of
-            SOME var => var::accum
-          | NONE => accum)
-        []
-        spilled_vars
-
-      val callee_func = List.find 
-        (fn ((func_name, _, _, _)) => func_name = callee_name)
-        prog
-      val (_, callee_ro_args, callee_blocks, _) = case callee_func of
-        SOME fnc => fnc
-      | NONE => raise Fail "dsfasdfas"
-      val callee_ro_regs = List.map 
-        (fn decl => L4emit.get_arg (decl))
-        callee_ro_args
-      val ((_, callee_in_args,_), _, _) = (hd callee_blocks)
-      val callee_in_regs = List.map
-        (fn decl => L4emit.get_arg (decl))
-        callee_in_args
-
-      val ro_transfer = case (ro_regs, callee_ro_regs) of
-        (_, ConstArg _) => raise Fail "emit_call: [const]callee RO -> senseless"
-        (* even if r2 was occupied by caller var, it has been spilled *)
-      | (ConstArg c1, RegArg r2) => [ImmArith ("XORI", r2, c1 )]
-      | (ConstArg c1, RegArg r2) => [ImmArith ("XORI", r2, c1 )]
-
-
-
-      val a = List.partition
-    in
-  end
-    
   fun dependency_swap 
     (moves0 : (Reg * Reg) list, scratch : Reg) 
     : InstrSig list =
@@ -85,13 +42,11 @@ struct
             (fn (s, d) => s <> d andalso not (List.exists (fn r => r = d) sset))
             xs
         end
-      fun loop ([], acc) = List.rev acc
-        | loop (xs, acc) =
-            (case find_ready xs of
+      fun loop ([], acc) = List.rev acc | loop (xs, acc) = (case find_ready xs of
                SOME (s, d) =>
                  let
                    val rest = remove_one ((s, d), xs)
-                   val emitted = L4emit.xor_swap_regs (s, d)
+                     val emitted = L4emit_core.xor_swap_regs (s, d)
                  in
                    loop (rest, List.revAppend (emitted, acc))
                  end
@@ -100,7 +55,7 @@ struct
                     [] => List.rev acc
                   | (s, _)::_ =>
                       let
-                        val emitted = L4emit.xor_swap_regs (s, scratch)
+                        val emitted = L4emit_core.xor_swap_regs (s, scratch)
                         val moved = subst_src (s, scratch, xs)
                       in
                         loop (moved, List.revAppend (emitted, acc))
@@ -110,7 +65,7 @@ struct
     end
     
   fun resolve_parallel_transfer 
-    (pairs : (Arg * Reg) list, scratch : Reg) 
+    (pairs : (Arg * Reg) list, scratch : Reg)
     : InstrSig list =
     let
       val reg_moves =
@@ -120,23 +75,65 @@ struct
               RegArg src => SOME (src, dst)
             | ConstArg _ => NONE)
           pairs
+      val const_moves =
+        List.mapPartial
+          (fn (arg, dst) =>
+            case arg of
+              ConstArg k => SOME (k, dst)
+            | RegArg _ => NONE)
+          pairs
+      val reg_instrs = dependency_swap (reg_moves, scratch)
       val const_instrs =
         List.concat
-          (List.mapPartial
-            (fn (arg, dst) =>
-              case arg of
-                ConstArg k => SOME [ImmArith ("XORI", dst, k)]
-              | RegArg _ => NONE)
-            pairs)
+          (List.map (fn (k, dst) => [ImmArith ("XORI", dst, k)]) const_moves)
     in
-      dependency_swap (reg_moves, scratch) @ const_instrs
+      reg_instrs @ const_instrs
+  end
+
+  fun emit_call
+    (prog : L4.program, instr_info : InstrInfo, caller_alloc : Alloc, callee_aloc : Alloc)
+    : InstrSig list =
+    let
+      val (callee_name, in_args, ro_args, _) =
+        case #instr instr_info of
+          L4.Call (f, in_a, ro_a, out_a, _) => (f, in_a, ro_a, out_a)
+        | _ => raise Fail "emit_call: expected Call"
+
+      val (_, callee_ro_args, callee_blocks, _) =
+        case List.find (fn (fname, _, _, _) => fname = callee_name) prog of
+          SOME f => f
+        | NONE => raise Fail "emit_call: callee not found"
+
+      val ((_, callee_in_args, _), _, _) = hd callee_blocks
+
+      val callee_ro_regs =
+        List.map
+          (fn d =>
+            case get_arg (d, callee_aloc) of
+              RegArg r => r
+            | ConstArg _ => raise Fail "emit_call: callee ro formal const")
+          callee_ro_args
+
+      val callee_in_regs =
+        List.map
+          (fn d =>
+            case get_arg (d, callee_aloc) of
+              RegArg r => r
+            | ConstArg _ => raise Fail "emit_call: callee begin in formal const")
+          callee_in_args
+
+      val ro_pairs : (Arg * Reg) list =
+        ListPair.zipEq
+          (List.map (fn d => get_arg (d, caller_alloc)) ro_args, callee_ro_regs)
+
+      val in_pairs : (Arg * Reg) list =
+        ListPair.zipEq
+          (List.map (fn d => get_arg (d, caller_alloc)) in_args, callee_in_regs)
+
+      val transfer_instrs = resolve_parallel_transfer (ro_pairs @ in_pairs, RegInter)
+      val call_jump = [BranchOff ("BRA", callee_name ^ "_Begin_d")]
+    in
+      transfer_instrs @ call_jump
     end
-
-
-      (* RO-arguments are passed to the funciton RO's, in-arguments are passed in the Begin block *)
-      (* i partition the ro's and in's from the ones not used in the func-call. *)
-      (* spill the not used. The out's will have a reg allocated, we'll have to *)
-      (* merge the exit args of the End block with these. And likewise match the in *)
-      (*   arguments with the entry args of the Begin block *)
 
 end

@@ -9,6 +9,7 @@ sig
   type Live = L4utils.Live
   type InstrInfo = L4utils.InstrInfo
 
+  type BlockMap = L4utils.BlockMap
   type CFG = L4utils.CFG
   type EdgeArgs = L4utils.EdgeArgs
   type EdgeArgsMap = (TID, EdgeArgs) Binarymap.dict
@@ -22,5 +23,5 @@ sig
   val use_def_of_instr : L4.instr -> UseDef
   val build_instr_live : UseDef * Live -> Live
   val build_boundary : L4.block -> Boundary
-  val analyze : L4.block list * CFG * EdgeArgsMap -> Liveness
+  val analyze : BlockMap * CFG * EdgeArgsMap -> Liveness
 end

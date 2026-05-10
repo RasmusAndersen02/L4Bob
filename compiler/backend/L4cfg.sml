@@ -38,9 +38,8 @@ struct
       (in_edges, out_edges)
     end
 
-  fun build_cfg (blocks : L4.block list) : CFG =
+  fun build_cfg (block_map : BlockMap) : CFG =
     let
-      val block_map = L4utils.map_id_to_block blocks
       val entry_map = L4utils.map_label_to_id (block_map, Entries)
       val exit_map = L4utils.map_label_to_id (block_map, Exits)
 

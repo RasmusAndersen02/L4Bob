@@ -1,13 +1,18 @@
 signature L4emit =
 sig
   type Var = L4utils.Var
-  type EdgeArgs = L4utils.EdgeArgs
+  type Reg = L4regalloc.Reg
+  type Alloc = L4regalloc.Alloc
 
+  val NumRegs : int
+  val Reg0 : Reg
+  val RegControl : Reg
+  val RegConst : Reg
+  val RegInter : Reg
+  val RegKill : Reg
+  val RegStack : Reg
 
-
-
-  type Reg = L4regalloc_new.Reg
-  type Alloc= L4regalloc_new.Allocation
+  datatype Arg = RegArg of Reg | ConstArg of int
 
   datatype InstrSig=
       BinArith of string * Reg * Reg
@@ -19,29 +24,10 @@ sig
     | Exch of string * Reg * Reg
     | Lbl of string
 
-  (* Emits an entire program. *)
-  val emit_program : L4.program * (string * Allocation) list -> string list
+  val gen_lbl : string -> string
+  val get_arg : L4.decl * Alloc -> Arg
+  val xor_swap_regs : Reg * Reg -> InstrSig list
 
-
-
-
-
-  (* Emits one function to a target textual form. *)
-  val emit_function : L4.func * Allocation -> string list
-
-
-
-  val 
-  val neutralize_dead_reg: 
-
-
-  val build_exit: L4.block -> InstrSig list
-  val const_transfer: EdgeArgs -> InstrSig list
-  val edge_reg_alignment: EdgeArgs -> InstrSig list
-  val build_entry: L4.block -> InstrSig list
-
-  val uncall_conversion: L4.Uncall -> InstrSig list
-  val call_conversion: L4.Call -> InstrSig list
-  val prim_conversion: L4.Prim -> InstrSig list
-  val emit_atomic: InstrSig -> string
+  val emit_function : L4.func * Alloc -> string list
+  val emit_program : L4.program * (string * Alloc) list -> string
 end

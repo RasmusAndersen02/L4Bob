@@ -18,6 +18,6 @@ sig
     L4.block * (Label, ID) Binarymap.dict * (Label, ID) Binarymap.dict ->
     ID list * ID list
 
-  val build_cfg : L4.block list -> CFG
+  val build_cfg : BlockMap -> CFG
   val build_edge_args : BlockMap * CFG -> EdgeArgsMap
 end

@@ -1,0 +1,121 @@
+structure L4emit :> L4emit =
+struct
+  type Var = L4utils.Var
+  type Reg = L4regalloc.Reg
+  type Alloc = L4regalloc.Alloc
+  val NumRegs = 15
+  val Reg0 = 0
+  val RegControl = 1
+  val RegConst = 2
+  val RegInter = 3
+  val RegKill = 4
+  val RegStack = 5
+
+  type EmitReqs = L4backend.EmitReqs
+  datatype Arg = RegArg of Reg | ConstArg of int
+
+  datatype InstrSig=
+      BinArith of string * Reg * Reg
+    | UniArith of string * Reg
+    | ImmArith of string * Reg * int
+    | BranchReg of string * Reg
+    | BranchOff of string * string
+    | BranchRegOff of string * Reg * string
+    | Exch of string * Reg * Reg
+    | Lbl of string
+
+  val lbl_counter = ref 0
+
+  fun gen_lbl (prefix : string) : string =
+    let
+      val n = !lbl_counter
+      val _ = lbl_counter := n + 1
+    in
+      prefix ^ "_" ^ Int.toString n
+    end
+
+  fun get_arg (decl : L4.decl, alloc: Alloc) : Arg =
+    case decl of
+      L4.ConstD (num, _) =>
+        (case Int.fromString num of
+           SOME n => ConstArg n
+         | NONE => raise Fail ("Bad integer constant: " ^ num))
+    | L4.VarD (var, _) =>
+        (case Binarymap.peek (alloc, var) of
+           SOME r => RegArg r
+         | NONE => raise Fail ("Unallocated variable: " ^ var))
+
+  fun xor_swap_regs (r1 : Reg, r2 : Reg) : InstrSig list =
+    if r1 = r2 then []
+    else
+      [ BinArith ("XOR", r1, r2),
+        BinArith ("XOR", r2, r1),
+        BinArith ("XOR", r1, r2) ]
+
+
+
+
+  fun emit_program (prog : L4.program, func_ros : (string * int) list) : string =
+    let
+      val emit_reqs = L4backend.build_emit_rq (prog) 
+      val alloc_map_f = #alloc_map_f emit_reqs
+      val edge_args_map_f = #edge_args_map_f emit_reqs
+      val liveness_map_f = #liveness_map_f emit_reqs
+
+    fun emit_instr (instr: L4.instr, alloc, liveness) =
+      case instr of
+        L4.Prim (opn, in_args, ro_args, out_args, _) => 
+          L4emit_prim.emit_prim ((opn, in_args, ro_args, out_args), alloc)
+      | L4.Call (f_name, in_args, ro_args, out_args, pos) => 
+          let 
+            val callee_alloc = Binarymap.find (alloc_map_f, f_name)
+            val instr_info = case Binarymap.peek (#instr_live liveness, pos) of
+              SOME info => info
+            | NONE => raise Fail "fuck"
+          in L4emit_call.emit_call ((prog, instr_info, alloc, callee_alloc)) end
+      | L4.Uncall (f_name, in_args, ro_args, out_args, pos) => 
+          let 
+            val callee_alloc = Binarymap.find (alloc_map_f, f_name)
+            val instr_info = case Binarymap.peek (#instr_live liveness, pos) of
+              SOME info => info
+            | NONE => raise Fail "fuck"
+          in L4emit_call.emit_call ((prog, instr_info, alloc, callee_alloc)) end
+
+    fun emit_block (block: L4.block, edge_map: EdgeArgsMap, alloc: Alloc,
+      alloc_f: AllocMapF)=
+      let
+        val (entry, instr_list, exit) = block
+        val (_,_,block_id) = entry
+        val entry_emit = L4emit_bounds.emit_entry (block)
+        val instr_emit = List.map (emit_instr (instr)) instr_list
+        val exit_emit = L4emit_bounds.emit_exit (block, edge_map, block_id )
+      in entry_emit @ instr_emit @ exit_emit end
+
+    fun emit_function (func : L4.func) : string list =
+      let
+        val (f_name, ro_args, block_list, _) = func 
+        val alloc: Alloc = Binarymap.find (alloc_map_f, f_name)
+        val edge_map: EdgeArgsMap = Binarymap.find (edge_args_map_f, f_name)
+        val liveness: Liveness = Binarymap.find (liveness_map_f, f_name)
+
+        val block_emits = List.foldl
+          (fn (block, accum) =>
+            emit_block (block, edge_map, alloc, alloc_f, liveness) :: accum
+          )
+
+
+        val name_emit = [Lbl ("func_" ^ f_name)]
+
+end
+
+
+
+
+
+
+
+
+
+
+
+

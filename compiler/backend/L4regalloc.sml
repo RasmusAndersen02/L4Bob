@@ -2,6 +2,7 @@ structure L4regalloc :> L4regalloc =
 struct
   type Var = L4utils.Var
   type VarSet = L4utils.VarSet
+  type BlockMap = L4utils.BlockMap
   type EdgeArgs = L4utils.EdgeArgs
   type EdgeArgsMap = L4utils.EdgeArgsMap
 
@@ -61,10 +62,12 @@ struct
       end
   (* 0: zero-register, 1: controlvar, 2: stack-pointer 3: stack-pointer (dumped vars) *)
   fun graph_coloring 
-    (simp_stack: Stack, n: int, edge_map: EdgeArgsMap, block_list: L4.block list)
+    (i_graph: IGraph, n: int, edge_map: EdgeArgsMap, block_map: BlockMap)
     : Alloc =
     let 
+      val simp_stack = build_stack (i_graph, n, [])
       val edge_prefs = L4interference.build_edge_prefs(edge_map)
+      val block_list = List.map #2 (Intmap.listItems block_map)
       val binarith_prefs = L4interference.build_binarith_prefs(block_list)
       val all_colors = Intset.addList (Intset.empty, List.tabulate(n, fn i => i+1))
       

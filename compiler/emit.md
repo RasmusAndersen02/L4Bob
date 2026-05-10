@@ -55,7 +55,10 @@ Begin |> 0:0 a1
 - Spill unused regs,
 - Somehow figure out how the callee can return to the caller
 
-- Shitfuck: transfer is hazardous. the register being swapped into calle regs could collide with regs that have yet to be swapped. Hence in regalloc -> need interference between all caller in/ro vars and callee func RO vars / Begin |> vars
+- Shitfuck: transfer is hazardous. the register being swapped into calle regs could collide with regs that have yet to be swapped. Hence in regalloc -> need interference between all caller in/ro vars and callee func RO vars / Begin |> vars. Alternatively, said callee vars are hardcoded as regs of its caller counterpart.
+- Shitdoublefuck: cant hardcode if two seperate bitches calls the function
+- Dependency swap. Build dependency chain considering both in and ro. then swap in a safe manner (if cyclic, use inter-reg)
+
 ### In arguments
 a[const], a1[const]
 - non-sensical -> nothing to spill, ignore a1
