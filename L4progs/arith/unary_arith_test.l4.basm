@@ -1,0 +1,17 @@
+_start_
+_func.unarytest_
+# # uni arith
+MUL2 reg3
+# # uni arith
+XOR reg2, reg3
+DIV2 reg2
+# # uni arith
+XOR reg1, reg2
+NEG reg1
+_func.unarytest_Begin.source_
+BRA func.unarytest_End.transfer
+_func.unarytest_End.transfer_
+BRA func.unarytest_Begin.source
+_func.unarytest_End.mm_
+BRA terminate
+_terminate_

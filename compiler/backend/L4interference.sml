@@ -189,13 +189,15 @@ struct
             | L4.Call (_, in_a, _, out_a, _) => (in_a, out_a)
             | L4.Uncall (_, in_a, _, out_a, _) => (in_a, out_a)
         in
-          List.foldl
-            (fn ((in_arg, out_arg), accum) =>
-              case (L4utils.from_decl_to_var in_arg, L4utils.from_decl_to_var out_arg) of
-                (SOME in_a, SOME out_a) => (out_a, in_a)::(in_a, out_a)::accum
-              | _ => accum)
-            []
-            (ListPair.zipEq (in_args, out_args))
+          if List.length(in_args) = List.length(out_args) then
+            List.foldl
+              (fn ((in_arg, out_arg), accum) =>
+                case (L4utils.from_decl_to_var in_arg, L4utils.from_decl_to_var out_arg) of
+                  (SOME in_a, SOME out_a) => (out_a, in_a)::(in_a, out_a)::accum
+                | _ => accum)
+              []
+              (ListPair.zipEq (in_args, out_args))
+          else []
       end
     in
       List.foldl 

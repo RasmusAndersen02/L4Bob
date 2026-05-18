@@ -7,6 +7,7 @@
 #include <sys/types.h>
 
 #include "emulator.h"
+#include "../common/isa_fields.h"
 
 ProgramState *new_state(ProgramState *prev_state, instruction input) {
   ProgramState *curr_state = malloc(sizeof(ProgramState));
@@ -26,7 +27,7 @@ ProgramState *new_state(ProgramState *prev_state, instruction input) {
   uint16_t regd = mask_and_shift(REGd, input);
   uint16_t regs = mask_and_shift(REGs, input);
   arith_code arith = mask_and_shift(ARITH, input);
-  int16_t offimm = mask_and_shift(OFFIMM, input);
+  int16_t offimm = isa_unpack_s8(input);
 
   switch (opcode) {
   case ARITH_OP:
@@ -84,19 +85,38 @@ ProgramState *init_state() {
   init->direction_bit = 1;
   return init;
 }
-void print_states(ProgramState **state_array, size_t state_count) {
+void print_state(FILE *out, ProgramState *state, size_t i) {
+  fprintf(out, "State %zu | PC=%u | BR=%d | DIR=%d", i, state->program_counter,
+          state->br_register, state->direction_bit);
+  for (size_t j = 0; j < 16; j++) {
+    fprintf(out, " | r%zu=%d", j, state->standard_registers[j]);
+  }
+  fprintf(out, "\n");
+}
+
+void print_states_to_file(ProgramState **state_array, size_t state_count,
+                          FILE *trace_file) {
   for (size_t i = 0; i <= state_count; i++) {
     ProgramState *state = state_array[i];
-
-    fprintf(stdout, "____State %zu - ", i);
-    fprintf(stdout, "Program Counter: %u - ", state->program_counter);
-    fprintf(stdout, "Branch Register: %u - ", state->br_register);
-    fprintf(stdout, "Direction Bit: %d \n", state->direction_bit);
-    for (size_t j = 0; j < 16; j++) {
-      fprintf(stdout, "r%zu: %d | ", j, state->standard_registers[j]);
-    }
-    fprintf(stdout, "\n");
+    print_state(trace_file, state, i);
   }
+  fprintf(trace_file, "EndState %zu\n", state_count);
+}
+
+char *default_trace_path_from_out(const char *out_path) {
+  size_t n = strlen(out_path);
+  char *trace_path = malloc(n + 8);
+  if (!trace_path) {
+    return NULL;
+  }
+  strcpy(trace_path, out_path);
+
+  char *dot = strrchr(trace_path, '.');
+  if (dot) {
+    *dot = '\0';
+  }
+  strcat(trace_path, "_et.txt");
+  return trace_path;
 }
 
 ProgramState **runner(uint16_t *file_buf, uint16_t words_in_file,
@@ -116,9 +136,28 @@ ProgramState **runner(uint16_t *file_buf, uint16_t words_in_file,
 }
 
 int main(int argc, char *argv[]) {
+  char *trace_path = NULL;
+
+  if (argc < 2 || argc > 3) {
+    fprintf(stderr, "Usage: %s <program.out> [trace.txt]\n", argv[0]);
+    return EXIT_FAILURE;
+  }
+  if (argc == 3) {
+    trace_path = strdup(argv[2]);
+  } else {
+    trace_path = default_trace_path_from_out(argv[1]);
+  }
+  if (!trace_path) {
+    fprintf(stderr, "error creating trace path\n");
+    return EXIT_FAILURE;
+  }
 
   FILE *asm_file;
   asm_file = fopen(argv[1], "rb");
+  if (!asm_file) {
+    fprintf(stderr, "error opening program file\n");
+    return EXIT_FAILURE;
+  }
   if (ferror(asm_file) != 0) {
     fprintf(stderr, "error in reading asm file \n");
   }
@@ -130,7 +169,20 @@ int main(int argc, char *argv[]) {
   fread(file_buffer, sizeof(uint16_t), instruction_count, asm_file);
   uint16_t total_states = 0;
   ProgramState **exec = runner(file_buffer, instruction_count, &total_states);
-  print_states(exec, total_states);
+
+  FILE *trace_file = fopen(trace_path, "w");
+  if (!trace_file) {
+    fprintf(stderr, "error opening trace output file\n");
+    free(trace_path);
+    return EXIT_FAILURE;
+  }
+
+  print_states_to_file(exec, total_states, trace_file);
+  fclose(trace_file);
+  fprintf(stdout, "Trace written to %s\n", trace_path);
+  free(trace_path);
+
+  print_state(stdout, exec[total_states], total_states);
 
   return EXIT_SUCCESS;
 }

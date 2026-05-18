@@ -1,0 +1,7 @@
+function unarytest
+
+Begin |> 0:0 a:i16 
+a:i16 |> rol1 |> a1:i16
+|> ror1 a1:i16 |> a2:i16
+|> ~ a2:i16 |> a3:i16
+0:0 a1:i16 a2:i16 a3:i16 |> End

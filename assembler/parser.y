@@ -17,14 +17,17 @@ void yyerror(const char *s);
 %}
 %union {
   uint16_t bit16;
+  int16_t simm;
   char* label;
 }
 
 %token <bit16> EXCHANGE BRANCH_REGOFF BRANCH_OFF BRANCH_REG 
 %token <bit16> ARITH_BIN ARITH_UNI ARITH_MULDIV ARITH_XORI
-%token <bit16> REGISTER IMMEDIATE
+%token <bit16> REGISTER
+%token <simm> IMMEDIATE 
 %token <label> REFERENCE
 %token <label> LABEL
+%token <label> COMMENT
 %token COMMA EOL
 
 %%
@@ -37,6 +40,7 @@ Line:
     add_sym($1, LC);
     }
   }
+  | COMMENT EOL {}
   | Instruction EOL
   | EOL
   | error EOL{
@@ -75,10 +79,21 @@ Instruction:
     }
     LC++;
   }
+  |ARITH_XORI REGISTER COMMA REFERENCE COMMA REFERENCE {
+    if (pass == 2){
+      int16_t distance = lookup_sym($6) - lookup_sym($4);
+      if(!in_range(distance)){
+        fprintf(stderr, "Semantic Error [l %d]: Label distance out of Range \n", LC);
+      }
+      uint16_t bin = arith_xori($1, $2, (uint16_t)distance);
+      write_to_bin(bin, output_file);
+    }
+    LC++;
+  }
 
   |BRANCH_REGOFF REGISTER COMMA REFERENCE {
     if (pass == 2){
-      int offset = lookup_sym($4) - LC;
+      int16_t offset = lookup_sym($4) - LC;
       if(!in_range(offset)){ 
         fprintf(stderr, "Semantic Error [l %d]: Offset out of Range \n", LC);
       }
@@ -127,7 +142,7 @@ void yyerror(const char *s) {
 
 int main(int argc, char **argv) {
     if (argc != 3) {
-        fprintf(stderr, "wrong args : [input.bob] [output.out]");
+        fprintf(stderr, "wrong args : [input.basm] [output.out]");
         return 1;
     }
 
@@ -160,5 +175,4 @@ int main(int argc, char **argv) {
     printf("LC: %d\n", LC);
     return 0;
 }
-
 

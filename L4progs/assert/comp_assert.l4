@@ -1,0 +1,6 @@
+function compassert
+
+Begin |> 0:0 x:i16 
+0:b |> < x:i16 10:i16 |> r:b
+r:b |> < x:i16 10:i16 |> 0:b
+0:0 x:i16 |> End

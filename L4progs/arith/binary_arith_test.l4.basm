@@ -1,0 +1,17 @@
+_start_
+XORI reg1, 42
+XORI reg2, 42
+_func.binaryarithtest_
+# # Bin arith
+ADD reg1, reg2
+# # Bin arith
+SUB reg1, reg2
+# # Bin arith
+XOR reg1, reg2
+_func.binaryarithtest_Begin.source_
+BRA func.binaryarithtest_End.transfer
+_func.binaryarithtest_End.transfer_
+BRA func.binaryarithtest_Begin.source
+_func.binaryarithtest_End.mm_
+BRA terminate
+_terminate_

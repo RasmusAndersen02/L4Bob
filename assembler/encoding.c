@@ -1,4 +1,5 @@
 #include "encoding.h"
+#include "../common/isa_fields.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -25,8 +26,8 @@ uint16_t lookup_sym(char *name) {
     }
     current = current->next;
   }
-  fprintf(stderr, "the identifier is not in symtable");
-  return 1;
+  fprintf(stderr, "the identifier is not in symtable %s \n", name);
+  return 0;
 }
 uint16_t arith_uni(opcode op, uint16_t regd) {
   uint16_t encoding = 0x0c << 12;
@@ -80,10 +81,10 @@ uint16_t arith_na(opcode op, uint16_t regd) {
   }
   return (encoding);
 }
-uint16_t arith_xori(opcode op, uint16_t regd, uint16_t imm) {
+uint16_t arith_xori(opcode op, uint16_t regd, int16_t imm) {
   uint16_t encoding = 0x00;
   encoding |= regd << 8;
-  encoding |= imm;
+  encoding |= isa_pack_s8(imm);
   return (encoding);
 }
 uint16_t mem_exchange(opcode op, uint16_t regd, uint16_t rega) {
@@ -92,10 +93,10 @@ uint16_t mem_exchange(opcode op, uint16_t regd, uint16_t rega) {
   encoding |= rega << 4;
   return (encoding);
 }
-uint16_t branch_regoff(opcode op, uint16_t regd, uint16_t offset) {
+uint16_t branch_regoff(opcode op, uint16_t regd, int16_t offset) {
   uint16_t encoding = 0x00;
   encoding |= regd << 8;
-  encoding |= (offset & 0xFF);
+  encoding |= isa_pack_s8(offset);
   switch (op) {
   case OP_BGEZ:
     encoding |= 0x03 << 12;
@@ -114,9 +115,9 @@ uint16_t branch_regoff(opcode op, uint16_t regd, uint16_t offset) {
   }
   return (encoding);
 }
-uint16_t branch_off(opcode op, uint16_t offset) {
+uint16_t branch_off(opcode op, int16_t offset) {
   uint16_t encoding = 0x01 << 12;
-  encoding |= offset;
+  encoding |= isa_pack_s8(offset);
   return (encoding);
 }
 uint16_t branch_reg(opcode op, uint16_t regd) {
@@ -141,10 +142,4 @@ bool write_to_bin(uint16_t bin, FILE *file) {
   }
   return true;
 }
-bool in_range(int16_t offimm) {
-  if (offimm < -127 || offimm > 128) {
-    return false;
-  } else {
-    return true;
-  }
-}
+bool in_range(int offimm) { return isa_fits_s8(offimm); }

@@ -61,7 +61,9 @@ struct
   fun from_decllist_to_varset (decls : L4.decl list) : VarSet =
     from_varlist_to_varset (from_decllist_to_varlist decls)
 
-  (*getters*)
+fun int_xor (a:int, b:int) = 
+    Word.toInt(Word.xorb(Word.fromInt a, Word.fromInt b));  (*getters*)
+
 
   fun get_block_labels (block : L4.block, Entries : Dir) : Label list =
       let val ((entry_labels, _, _), _, _) = block in entry_labels end
@@ -83,15 +85,15 @@ struct
     : BlockMap =
     let
       (*IDs are just ascending from 0 in the order they are plucked from the block list*)
-      fun add_block 
-        (block : L4.block, (next_id, id_map) : ID * BlockMap)
-        : ID * BlockMap =
-        (next_id + 1, Intmap.insert (id_map, next_id, block))
+      fun add_block (block: L4.block, id_map: BlockMap) =
+        let 
+          val (entry,_,_) = block
+          val (_,_,(id,_)) = entry
+        in Intmap.insert(id_map, id, block) end
 
-      val block_map_accum = (0, Intmap.empty())
-      val (_, block_map) = List.foldl 
-        add_block 
-        block_map_accum 
+      val block_map = List.foldl 
+        (fn (block, accum) => add_block (block, accum))
+        (Intmap.empty()) 
         blocks
     in
       block_map

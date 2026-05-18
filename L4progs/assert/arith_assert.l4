@@ -1,0 +1,6 @@
+function arithassert
+
+Begin |> 0:0 x:i16 y:i16
+x:i16 |> - y:i16 |> 0:i16
+0:0 y:i16 |> End
+

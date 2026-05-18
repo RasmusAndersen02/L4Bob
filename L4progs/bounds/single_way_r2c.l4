@@ -1,0 +1,7 @@
+function reg2const
+
+Begin |> 0:0 x:i16
+0:0 x:i16 |> L1
+
+L1 |> 0:0 42:i16
+0:0 |> End

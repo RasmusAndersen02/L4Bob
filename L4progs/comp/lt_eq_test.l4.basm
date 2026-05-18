@@ -1,0 +1,36 @@
+_start_
+XORI reg2, 42
+XORI reg1, 42
+_func.gttest_
+XORI reg15, 0
+SUB reg1, reg2
+_func.gttest_pos.4_cmp_0_le_gts_
+BGEZ reg1, func.gttest_pos.4_cmp_0_le_gtd
+XORI reg15, 1
+_func.gttest_pos.4_cmp_0_le_gtd_
+BGEZ reg1, func.gttest_pos.4_cmp_0_le_gts
+ADD reg1, reg2
+XORI reg15, 0
+XORI reg15, 1
+XOR reg15, reg3
+XOR reg3, reg15
+XOR reg15, reg3
+XORI reg15, 0
+SUB reg1, reg2
+_func.gttest_pos.5_cmp_1_gts_
+BGEZ reg1, func.gttest_pos.5_cmp_1_gtd
+XORI reg15, 1
+_func.gttest_pos.5_cmp_1_gtd_
+BGEZ reg1, func.gttest_pos.5_cmp_1_gts
+ADD reg1, reg2
+XORI reg15, 0
+XOR reg15, reg4
+XOR reg4, reg15
+XOR reg15, reg4
+_func.gttest_Begin.source_
+BRA func.gttest_End.transfer
+_func.gttest_End.transfer_
+BRA func.gttest_Begin.source
+_func.gttest_End.mm_
+BRA terminate
+_terminate_

@@ -1,0 +1,14 @@
+_start_
+XORI reg2, 42
+XORI reg1, 42
+_func.arithassert_
+# # Bin assertion
+SUB reg2, reg1
+XORI reg2, 0
+_func.arithassert_Begin.source_
+BRA func.arithassert_End.transfer
+_func.arithassert_End.transfer_
+BRA func.arithassert_Begin.source
+_func.arithassert_End.mm_
+BRA terminate
+_terminate_

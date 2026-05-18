@@ -229,7 +229,7 @@ struct
 	end
 
   val funTable = (* should be generated from program *)
-    [("fib2",(["u16"],[],["u16","u16"]))]
+    [("fib2",(["i16"],[],["i16","i16"]))]
     
   fun check fs =
     let val fTable = makeFunTable fs in

@@ -1,0 +1,82 @@
+_start_
+XORI reg3, 2
+XORI reg2, 42
+XORI reg1, 3
+_func.calltest_
+EXCH reg2, reg13
+ADD1 reg13
+_func.calltest_pos.4_source_
+BRA func.calltest_pos.4_transfer.in
+_func.calltest_pos.5_return.target_
+BRA func.inc__func.calltest_pos.4_End.mm
+_func.calltest_pos.5_return_
+SUB1 reg13
+EXCH reg2, reg13
+EXCH reg2, reg13
+ADD1 reg13
+_func.calltest_pos.5_source_
+BRA func.calltest_pos.5_transfer.in
+_func.calltest_pos.6_return.target_
+BRA func.inc__func.calltest_pos.5_End.mm
+_func.calltest_pos.6_return_
+SUB1 reg13
+EXCH reg2, reg13
+_func.calltest_Begin.source_
+BRA func.calltest_End.transfer
+_func.calltest_End.transfer_
+BRA func.calltest_Begin.source
+_func.calltest_End.mm_
+BRA terminate
+_func.calltest_pos.4_transfer.in_
+BRA func.calltest_pos.4_source
+XOR reg3, reg1
+XOR reg1, reg3
+XOR reg3, reg1
+XOR reg3, reg2
+XOR reg2, reg3
+XOR reg3, reg2
+_func.calltest_pos.4_call_
+BRA func.inc__func.calltest_pos.4
+_func.inc__func.calltest_pos.4_
+BRA func.calltest_pos.4_call
+# # Bin arith
+ADD reg1, reg2
+_func.inc__func.calltest_pos.4_Begin.source_
+BRA func.inc__func.calltest_pos.4_End.transfer
+_func.inc__func.calltest_pos.4_End.transfer_
+BRA func.inc__func.calltest_pos.4_Begin.source
+XOR reg1, reg3
+XOR reg3, reg1
+XOR reg1, reg3
+XOR reg2, reg1
+XOR reg1, reg2
+XOR reg2, reg1
+_func.inc__func.calltest_pos.4_End.mm_
+BRA func.calltest_pos.5_return.target
+_func.calltest_pos.5_transfer.in_
+BRA func.calltest_pos.5_source
+XOR reg3, reg1
+XOR reg1, reg3
+XOR reg3, reg1
+XOR reg3, reg2
+XOR reg2, reg3
+XOR reg3, reg2
+_func.calltest_pos.5_call_
+BRA func.inc__func.calltest_pos.5
+_func.inc__func.calltest_pos.5_
+BRA func.calltest_pos.5_call
+# # Bin arith
+ADD reg1, reg2
+_func.inc__func.calltest_pos.5_Begin.source_
+BRA func.inc__func.calltest_pos.5_End.transfer
+_func.inc__func.calltest_pos.5_End.transfer_
+BRA func.inc__func.calltest_pos.5_Begin.source
+XOR reg1, reg3
+XOR reg3, reg1
+XOR reg1, reg3
+XOR reg2, reg1
+XOR reg1, reg2
+XOR reg2, reg1
+_func.inc__func.calltest_pos.5_End.mm_
+BRA func.calltest_pos.6_return.target
+_terminate_

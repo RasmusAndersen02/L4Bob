@@ -27,11 +27,13 @@
 
 "EXCH" {yylval.bit16 = OP_EXCH; return EXCHANGE;}
 
-"reg"([0-9]|1[0-5]) {yylval.bit16 = atoi(yytext+3); return REGISTER; }
+"reg"([0-9]|1[0-5]) { yylval.bit16 = atoi(yytext+3); return REGISTER; }
+-?[0-9]+ { yylval.simm = (int16_t) atoi(yytext); return IMMEDIATE; }
 
--?[0-9]+ {yylval.bit16 = atoi(yytext); return IMMEDIATE; }
-_[a-zA-Z][a-zA-Z0-9]*_ { yylval.label = yytext; return LABEL;}
-[a-zA-Z][a-zA-Z0-9]* { yylval.label = yytext; return REFERENCE;}
+_[a-zA-Z0-9][a-zA-Z0-9._]*[a-zA-Z0-9]_ { yylval.label = strdup(yytext); return LABEL; }
+[a-zA-Z0-9][a-zA-Z0-9._]*[a-zA-Z0-9] { yylval.label = strdup(yytext); return REFERENCE;}
+
+#[^\n]* { yylval.label = strdup(yytext); return COMMENT;}
 
 "," {return COMMA;}
 "\n" {return EOL;}

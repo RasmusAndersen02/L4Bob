@@ -19,7 +19,7 @@ struct
     { boundary_by_block : Boundary Intmap.intmap
     , block_live : Live Intmap.intmap
     , instr_live : (TID, InstrInfo) Binarymap.dict
-    }
+}
 
   fun build_boundary (block : L4.block) : Boundary =
     let
@@ -179,10 +179,9 @@ struct
   end
 
   fun analyze
-    (blocks : L4.block list, cfg : CFG, edge_args : EdgeArgsMap)
+    (block_map : BlockMap, cfg : CFG, edge_args : EdgeArgsMap)
     : Liveness =
     let
-      val block_map = L4utils.map_id_to_block blocks
       val boundary_by_block =
         Intmap.map (fn (_, block) => build_boundary block) block_map
 
@@ -193,32 +192,35 @@ struct
       val init_instr_live : (TID, InstrInfo) Binarymap.dict =
         L4utils.ini_tid_map ()
 
-      fun analyze_block_instrs
-        (block_id : ID, block : L4.block, instr_accum : (TID, InstrInfo) Binarymap.dict)
-        : (TID, InstrInfo) Binarymap.dict =
-        let
-          val (_, instrs, _) = block
-          val init_out = #live_out (Intmap.retrieve (block_live, block_id))
-          val init_instr_id = List.length instrs - 1
+  fun instr_pos (L4.Prim (_, _, _, _, p)) = p
+    | instr_pos (L4.Call (_, _, _, _, p)) = p
+    | instr_pos (L4.Uncall (_, _, _, _, p)) = p
 
-          val (updated_map, _, _) =
-            List.foldr
-              (fn (instr, (instr_lv_map, instr_id, out_set)) =>
-                let
-                  val ud : UseDef = use_def_of_instr instr
-                  val lv_seed : Live = { live_in = out_set, live_out = L4utils.ini_varset () }
-                  val lv : Live = build_instr_live (ud, lv_seed)
-                  val in_set = #live_in lv
-                  val info : InstrInfo = { id = (block_id, instr_id), instr = instr, ud = ud, lv = lv }
-                  val new_instr_lv_map = Binarymap.insert (instr_lv_map, (block_id, instr_id), info)
-                in
-                  (new_instr_lv_map, instr_id - 1, in_set)
-                end)
-              (instr_accum, init_instr_id, init_out)
-              instrs
-        in
-          updated_map
-        end
+  fun analyze_block_instrs
+    (block_id : ID, block : L4.block, instr_accum : (TID, InstrInfo) Binarymap.dict)
+    : (TID, InstrInfo) Binarymap.dict =
+    let
+      val (_, instrs, _) = block
+      val init_out = #live_out (Intmap.retrieve (block_live, block_id))
+      val (updated_map, _) =
+        List.foldr
+          (fn (instr, (instr_lv_map, out_set)) =>
+            let
+              val pos = instr_pos instr
+              val ud : UseDef = use_def_of_instr instr
+              val lv_seed : Live = { live_in = out_set, live_out = L4utils.ini_varset () }
+              val lv : Live = build_instr_live (ud, lv_seed)
+              val in_set = #live_in lv
+              val info : InstrInfo = { id = pos, instr = instr, ud = ud, lv = lv }
+              val new_instr_lv_map = Binarymap.insert (instr_lv_map, pos, info)
+            in
+              (new_instr_lv_map, in_set)
+            end)
+          (instr_accum, init_out)
+          instrs
+    in
+      updated_map
+    end
 
       val instr_live : (TID, InstrInfo) Binarymap.dict =
         Intmap.foldl analyze_block_instrs init_instr_live block_map

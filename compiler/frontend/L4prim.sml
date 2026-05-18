@@ -8,44 +8,32 @@ struct
   exception Sub
 
   val primTable = (* types for primitive functions *)
-    [("=",(["b"],["u16","u16"],["b"])),
-     ("<",(["b"],["u16","u16"],["b"])),
-     ("+",(["u16"],["u16"],["u16"])),
-     ("-",(["u16"],["u16"],["u16"])),
-     ("*",(["u16"],["u16"],["u16"])),
-     ("/",(["u16"],["u16"],["u16"])),
-     ("%",([],["u16","u16"],["u16"])),
-     ("%1",(["u16"],["u16","u16"],[])),
-     ("not",(["b"],[],["b"])),
-     ("odd",(["b"],["u16"],["b"])),
-     ("rol1",(["u16"],[],["u16"])),
-     ("ror1",(["u16"],[],["u16"])),
-     ("rol",(["u16"],["u16"],["u16"])),
-     ("ror",(["u16"],["u16"],["u16"])),
-     ("swap",(["a16","u16"],["u16"],["a16","u16"])),
+    [("=",(["b"],["i16","i16"],["b"])),
+     ("<",(["b"],["i16","i16"],["b"])),
+     (">",(["b"],["i16","i16"],["b"])),
+     ("<=",(["b"],["i16","i16"],["b"])),
+     (">=",(["b"],["i16","i16"],["b"])),
+     ("+",(["i16"],["i16"],["i16"])),
+     ("-",(["i16"],["i16"],["i16"])),
+     ("xor",(["i16"],["i16"],["i16"])),
+     ("odd",(["b"],["i16"],["b"])),
+     ("even",(["b"],["i16"],["b"])),
+     ("rol1",(["i16"],[],["i16"])),
+     ("rol1",([],["i16"],["i16"])),
+     ("ror1",(["i16"],[],["i16"])),
+     ("ror1",([],["i16"],["i16"])),
+     ("~",(["i16"],[],["i16"])),
+     ("~",([],["i16"],["i16"])),
+
      (* for test messages *)
-     ("test",([],["u16"],[])),
-     ("test2",([],["u16","u16"],[])),
-     ("test3",([],["u16","u16","u16"],[]))
+     ("test",([],["i16"],[])),
+     ("test2",([],["i16","i16"],[])),
+     ("test3",([],["i16","i16","i16"],[]))
     ]
 
-  (* inverse functions *)
-  fun invertPrim "+" = "-"
-    | invertPrim "-" = "+"
-    | invertPrim "*" = "/"
-    | invertPrim "/" = "*"
-    | invertPrim "%" = "%1"
-    | invertPrim "%1" = "%"
-    | invertPrim "rol1" = "ror1"
-    | invertPrim "ror1" = "rol1"
-    | invertPrim "getsize" = "assertsize"
-    | invertPrim "assertsize" = "getsize"
-    | invertPrim p = p  (* default is self-inverse *)
-
-
-  val u16M = "65536" (* 2¹⁶ *)
-  val u16m = "65535" (* 2¹⁶-1 *)
-  val u15M = "32768" (* 2¹⁵ *)
+  val i16M = "65536" (* 2¹⁶ *)
+  val i16m = "65535" (* 2¹⁶-1 *)
+  val i15M = "32768" (* 2¹⁵ *)
 
   (* helper functions on strings *)
   fun negate "0" = "1"
@@ -139,9 +127,9 @@ struct
 
   (* if number >= 2¹⁶, then subtract 2¹⁶ *)
   fun rollOver x =
-    case compare x u16M of
+    case compare x i16M of
       LESS => x
-    | _    => subtract x u16M
+    | _    => subtract x i16M
 
   fun odd x = 
         let
@@ -181,9 +169,9 @@ struct
     let
       val x2 = add x x
     in
-      case compare x2 u16M of
+      case compare x2 i16M of
         LESS => x2
-      | _ => subtract x2 u16m
+      | _ => subtract x2 i16m
     end
 
   fun rol x 0 = x
@@ -235,7 +223,7 @@ struct
     | ("+", [x], [y]) => [rollOver (add x y)]
     | ("-", [x], [y]) =>
         ((case compare x y of
-            LESS   => [subtract (add x u16M) y]
+            LESS   => [subtract (add x i16M) y]
 	  | EQUAL   => ["0"]
 	  | GREATER => [subtract x y])
 	 handle Sub => raise Error ("negative result", pos))
@@ -285,17 +273,5 @@ struct
         (TextIO.output (TextIO.stdErr, v ^" "^ w ^" "^ z ^"\n"); [])
     | (name, inArgs, roArgs) =>
          raise Error (name ^ " not found with this number of arguments", pos)
-
-(* rename applyPrim above to applyPrim1 when uncommenting this
-  fun applyPrim name inValues roValues pos =
-    (TextIO.output(TextIO.stdErr,
-      String.concatWith " " inValues ^" → " ^ name ^ " " ^ String.concatWith " " roValues ^" → ");
-      let
-        val v = applyPrim1 name inValues roValues pos
-      in
-        (TextIO.output(TextIO.stdErr, String.concatWith " " v ^ "\n");
-         v)
-      end)
-*)
 
 end

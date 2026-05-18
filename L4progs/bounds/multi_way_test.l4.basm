@@ -1,0 +1,51 @@
+_start_
+XORI reg1, 1
+_func.multiway_
+NEG reg1
+_func.multiway_Begin_L0.source_
+BGEZ reg1, func.multiway_L0.transfer
+ADD1 reg1
+_func.multiway_Begin_L1.source_
+BGEZ reg1, func.multiway_L1.transfer
+ADD1 reg1
+_func.multiway_L0.transfer_
+BRA func.multiway_Begin_L0.source
+_func.multiway_L0.mm_
+BRA func.multiway_L0.target
+_func.multiway_L0.target_
+BRA func.multiway_L0.mm
+# # Bin arith
+XORI reg1, 10
+_func.multiway_L0.source_
+BRA func.multiway_L2.transfer
+_func.multiway_L1.transfer_
+BRA func.multiway_Begin_L1.source
+_func.multiway_L1.mm_
+BRA func.multiway_L1.target
+_func.multiway_L1.target_
+BRA func.multiway_L1.mm
+# # Bin arith
+XORI reg1, -10
+_func.multiway_L1.source_
+BRA func.multiway_L3.transfer
+_func.multiway_L2.transfer_
+BRA func.multiway_L0.source
+_func.multiway_L2.mm_
+BRA func.multiway_L2.target
+_func.multiway_L3.transfer_
+BRA func.multiway_L1.source
+_func.multiway_L3.mm_
+BRA func.multiway_L3.target
+_func.multiway_L3.target_
+BGEZ reg2, func.multiway_L3.mm
+SUB1 reg2
+_func.multiway_L2.target_
+BGEZ reg2, func.multiway_L2.mm
+NEG reg2
+_func.multiway_L2.source_
+BRA func.multiway_End.transfer
+_func.multiway_End.transfer_
+BRA func.multiway_L2.source
+_func.multiway_End.mm_
+BRA terminate
+_terminate_

@@ -1,0 +1,8 @@
+function eqtest
+
+Begin |> 0:0 x:i16 y:i16
+0:b |> = x:i16 y:i16 |> eq:b
+0:b |> > x:i16 y:i16 |> gt:b
+0:b |> < x:i16 y:i16 |> lt:b
+0:0 eq:b gt:b lt:b x:i16 y:i16 |> End
+

@@ -1,0 +1,96 @@
+_start_
+XORI reg1, 10
+_func.fib2_
+_func.fib2_Begin.source_
+BRA func.fib2_Fib2.transfer
+_func.fib2_Fib2.transfer_
+BRA func.fib2_Begin.source
+XOR reg1, reg3
+XOR reg3, reg1
+XOR reg1, reg3
+XORI reg2, 0
+XORI reg1, 1
+_func.fib2_Fib2.mm_
+BRA func.fib2_Fib2.target
+_func.fib2_L1.transfer_
+BRA func.fib2_L2.source
+_func.fib2_L1.mm_
+BRA func.fib2_L1.target
+_func.fib2_L1.target_
+BGEZ reg4, func.fib2_L1.mm
+SUB1 reg4
+_func.fib2_Fib2.target_
+BGEZ reg4, func.fib2_Fib2.mm
+NEG reg4
+XORI reg14, 0
+SUB reg14, reg2
+_func.fib2_pos.7_cmp_0_eq_lts_
+BGEZ reg14, func.fib2_pos.7_cmp_0_eq_ltd
+XORI reg4, 1
+_func.fib2_pos.7_cmp_0_eq_ltd_
+BGEZ reg14, func.fib2_pos.7_cmp_0_eq_lts
+ADD reg14, reg2
+XORI reg14, 0
+XORI reg14, 0
+SUB reg2, reg14
+_func.fib2_pos.7_cmp_0_eq_gt_gts_
+BGEZ reg2, func.fib2_pos.7_cmp_0_eq_gt_gtd
+XORI reg4, 1
+_func.fib2_pos.7_cmp_0_eq_gt_gtd_
+BGEZ reg2, func.fib2_pos.7_cmp_0_eq_gt_gts
+ADD reg2, reg14
+XORI reg14, 0
+XORI reg4, 1
+XORI reg4, 1
+XORI reg15, 0
+XORI reg14, 0
+SUB reg14, reg3
+_func.fib2_pos.8_cmp_1s_
+BGEZ reg14, func.fib2_pos.8_cmp_1d
+XORI reg15, 1
+_func.fib2_pos.8_cmp_1d_
+BGEZ reg14, func.fib2_pos.8_cmp_1s
+ADD reg14, reg3
+XORI reg14, 0
+XORI reg15, 0
+XOR reg15, reg4
+XOR reg4, reg15
+XOR reg15, reg4
+NEG reg4
+_func.fib2_Fib2_L3.source_
+BGEZ reg4, func.fib2_L3.transfer
+ADD1 reg4
+_func.fib2_Fib2_L2.source_
+BGEZ reg4, func.fib2_L2.transfer
+ADD1 reg4
+_func.fib2_L2.transfer_
+BRA func.fib2_Fib2_L2.source
+XOR reg2, reg1
+XOR reg1, reg2
+XOR reg2, reg1
+_func.fib2_L2.mm_
+BRA func.fib2_L2.target
+_func.fib2_L2.target_
+BRA func.fib2_L2.mm
+# # Bin arith
+XORI reg15, 1
+SUB reg3, reg15
+XORI reg15, 1
+# # Bin arith
+ADD reg1, reg2
+_func.fib2_L2.source_
+BRA func.fib2_L1.transfer
+_func.fib2_L3.transfer_
+BRA func.fib2_Fib2_L3.source
+XORI reg3, 0
+_func.fib2_L3.mm_
+BRA func.fib2_L3.target
+_func.fib2_L3.target_
+BRA func.fib2_L3.mm
+_func.fib2_L3.source_
+BRA func.fib2_End.transfer
+_func.fib2_End.transfer_
+BRA func.fib2_L3.source
+_func.fib2_End.mm_
+BRA terminate
+_terminate_

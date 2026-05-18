@@ -1,0 +1,17 @@
+_start_
+_func.const2const_
+_func.const2const_Begin.source_
+BRA func.const2const_L1.transfer
+_func.const2const_L1.transfer_
+BRA func.const2const_Begin.source
+_func.const2const_L1.mm_
+BRA func.const2const_L1.target
+_func.const2const_L1.target_
+BRA func.const2const_L1.mm
+_func.const2const_L1.source_
+BRA func.const2const_End.transfer
+_func.const2const_End.transfer_
+BRA func.const2const_L1.source
+_func.const2const_End.mm_
+BRA terminate
+_terminate_

@@ -34,17 +34,17 @@ typedef enum {
 uint16_t arith_uni(opcode op, uint16_t regd);
 uint16_t arith_bin(opcode op, uint16_t regd, uint16_t regs);
 uint16_t arith_na(opcode op, uint16_t regd);
-uint16_t arith_xori(opcode op, uint16_t regd, uint16_t imm);
+uint16_t arith_xori(opcode op, uint16_t regd, int16_t imm);
 
 uint16_t mem_exchange(opcode op, uint16_t regd, uint16_t rega);
-uint16_t branch_regoff(opcode op, uint16_t regd, uint16_t offset);
-uint16_t branch_off(opcode op, uint16_t offset);
+uint16_t branch_regoff(opcode op, uint16_t regd, int16_t offset);
+uint16_t branch_off(opcode op, int16_t offset);
 uint16_t branch_reg(opcode op, uint16_t regd);
 
 void add_sym(char *name, uint16_t address);
 uint16_t lookup_sym(char *name);
 
 bool write_to_bin(uint16_t bin, FILE *file);
-bool in_range(int16_t offimm);
+bool in_range(int offimm);
 
 #endif

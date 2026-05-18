@@ -1,0 +1,57 @@
+_start_
+XORI reg2, 42
+XORI reg1, 42
+_func.eqtest_
+XORI reg15, 0
+SUB reg2, reg1
+_func.eqtest_pos.4_cmp_0_eq_lts_
+BGEZ reg2, func.eqtest_pos.4_cmp_0_eq_ltd
+XORI reg15, 1
+_func.eqtest_pos.4_cmp_0_eq_ltd_
+BGEZ reg2, func.eqtest_pos.4_cmp_0_eq_lts
+ADD reg2, reg1
+XORI reg15, 0
+XORI reg15, 0
+SUB reg1, reg2
+_func.eqtest_pos.4_cmp_0_eq_gt_gts_
+BGEZ reg1, func.eqtest_pos.4_cmp_0_eq_gt_gtd
+XORI reg15, 1
+_func.eqtest_pos.4_cmp_0_eq_gt_gtd_
+BGEZ reg1, func.eqtest_pos.4_cmp_0_eq_gt_gts
+ADD reg1, reg2
+XORI reg15, 0
+XORI reg15, 1
+XOR reg15, reg5
+XOR reg5, reg15
+XOR reg15, reg5
+XORI reg15, 0
+SUB reg1, reg2
+_func.eqtest_pos.5_cmp_1_gts_
+BGEZ reg1, func.eqtest_pos.5_cmp_1_gtd
+XORI reg15, 1
+_func.eqtest_pos.5_cmp_1_gtd_
+BGEZ reg1, func.eqtest_pos.5_cmp_1_gts
+ADD reg1, reg2
+XORI reg15, 0
+XOR reg15, reg4
+XOR reg4, reg15
+XOR reg15, reg4
+XORI reg15, 0
+SUB reg2, reg1
+_func.eqtest_pos.6_cmp_2s_
+BGEZ reg2, func.eqtest_pos.6_cmp_2d
+XORI reg15, 1
+_func.eqtest_pos.6_cmp_2d_
+BGEZ reg2, func.eqtest_pos.6_cmp_2s
+ADD reg2, reg1
+XORI reg15, 0
+XOR reg15, reg3
+XOR reg3, reg15
+XOR reg15, reg3
+_func.eqtest_Begin.source_
+BRA func.eqtest_End.transfer
+_func.eqtest_End.transfer_
+BRA func.eqtest_Begin.source
+_func.eqtest_End.mm_
+BRA terminate
+_terminate_

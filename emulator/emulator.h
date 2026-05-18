@@ -53,14 +53,14 @@ void arith_wrapper(ProgramState *curr, uint16_t regd, uint16_t regs,
                    arith_code arith, int8_t dir);
 void arith_mul(ProgramState *curr, uint16_t regd, int8_t dir);
 void arith_div(ProgramState *curr, uint16_t regd, int8_t dir);
-void arith_xori(ProgramState *curr, uint16_t regd, uint16_t immidiate);
+void arith_xori(ProgramState *curr, uint16_t regd, int16_t immidiate);
 
 void mem_exchange(ProgramState *curr, uint16_t regd, uint16_t regs);
 
-void branch_bgez(ProgramState *curr, uint16_t regd, uint16_t offset);
+void branch_bgez(ProgramState *curr, uint16_t regd, int16_t offset);
 void branch_blz(ProgramState *curr, uint16_t regd, int16_t offset);
-void branch_bevn(ProgramState *curr, uint16_t regd, uint16_t offset);
-void branch_bodd(ProgramState *curr, uint16_t regd, uint16_t offset);
-void branch_bra(ProgramState *curr, uint16_t offset);
+void branch_bevn(ProgramState *curr, uint16_t regd, int16_t offset);
+void branch_bodd(ProgramState *curr, uint16_t regd, int16_t offset);
+void branch_bra(ProgramState *curr, int16_t offset);
 void branch_rswb(ProgramState *curr, uint16_t regd);
 void branch_swb(ProgramState *curr, uint16_t regd);

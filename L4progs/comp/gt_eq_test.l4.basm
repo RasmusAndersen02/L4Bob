@@ -1,0 +1,36 @@
+_start_
+XORI reg2, 42
+XORI reg1, 42
+_func.gteqtest_
+XORI reg15, 0
+SUB reg2, reg1
+_func.gteqtest_pos.4_cmp_0_ges_
+BGEZ reg2, func.gteqtest_pos.4_cmp_0_ged
+XORI reg15, 1
+_func.gteqtest_pos.4_cmp_0_ged_
+BGEZ reg2, func.gteqtest_pos.4_cmp_0_ges
+ADD reg2, reg1
+XORI reg15, 0
+XORI reg15, 1
+XOR reg15, reg4
+XOR reg4, reg15
+XOR reg15, reg4
+XORI reg15, 0
+SUB reg2, reg1
+_func.gteqtest_pos.5_cmp_1s_
+BGEZ reg2, func.gteqtest_pos.5_cmp_1d
+XORI reg15, 1
+_func.gteqtest_pos.5_cmp_1d_
+BGEZ reg2, func.gteqtest_pos.5_cmp_1s
+ADD reg2, reg1
+XORI reg15, 0
+XOR reg15, reg3
+XOR reg3, reg15
+XOR reg15, reg3
+_func.gteqtest_Begin.source_
+BRA func.gteqtest_End.transfer
+_func.gteqtest_End.transfer_
+BRA func.gteqtest_Begin.source
+_func.gteqtest_End.mm_
+BRA terminate
+_terminate_

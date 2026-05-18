@@ -1,0 +1,12 @@
+function calltest k:i16
+
+Begin |> 0:0 a0:i16 b0:i16
+a0:i16 |> call inc k:i16 |> a1:i16
+a1:i16 |> call inc k:i16 |> a2:i16
+0:0 a2:i16 b0:i16 k:i16|> End
+
+function inc k:i16
+
+Begin |> 0:0 x:i16
+x:i16 |> + k:i16 |> y:i16
+0:0 y:i16 |> End

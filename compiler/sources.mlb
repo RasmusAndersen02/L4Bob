@@ -18,5 +18,12 @@ backend/L4regalloc.sig
 backend/L4regalloc.sml
 backend/L4emit.sig
 backend/L4emit.sml
+backend/L4emit_prim.sig
+backend/L4emit_prim.sml
+backend/L4emit_bounds.sig
+backend/L4emit_bounds.sml
+backend/L4emit_call.sig
+backend/L4emit_call.sml
 backend/L4rewrite_spill.sig
 backend/L4rewrite_spill.sml
+backend/L4backend.sml

@@ -1,0 +1,34 @@
+_start_
+XORI reg1, 5
+_func.compassert_
+XORI reg15, 0
+XORI reg14, 10
+SUB reg1, reg14
+_func.compassert_pos.4_cmp_0s_
+BGEZ reg1, func.compassert_pos.4_cmp_0d
+XORI reg15, 1
+_func.compassert_pos.4_cmp_0d_
+BGEZ reg1, func.compassert_pos.4_cmp_0s
+ADD reg1, reg14
+XORI reg14, 10
+XORI reg15, 0
+XOR reg15, reg2
+XOR reg2, reg15
+XOR reg15, reg2
+XORI reg14, 10
+SUB reg1, reg14
+_func.compassert_pos.5_cmp_1s_
+BGEZ reg1, func.compassert_pos.5_cmp_1d
+XORI reg2, 1
+_func.compassert_pos.5_cmp_1d_
+BGEZ reg1, func.compassert_pos.5_cmp_1s
+ADD reg1, reg14
+XORI reg14, 10
+XORI reg2, 0
+_func.compassert_Begin.source_
+BRA func.compassert_End.transfer
+_func.compassert_End.transfer_
+BRA func.compassert_Begin.source
+_func.compassert_End.mm_
+BRA terminate
+_terminate_

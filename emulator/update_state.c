@@ -4,6 +4,7 @@
 #include <stdlib.h>
 
 #include "emulator.h"
+#include "../common/isa_fields.h"
 
 uint16_t mask_and_shift(mask m, instruction inst) {
   switch (m) {
@@ -68,7 +69,7 @@ void arith_wrapper(ProgramState *curr, uint16_t regd, uint16_t regs,
   }
 }
 
-void arith_xori(ProgramState *curr, uint16_t regd, uint16_t immediate) {
+void arith_xori(ProgramState *curr, uint16_t regd, int16_t immediate) {
   curr->standard_registers[regd] ^= immediate;
 }
 // Kan bruge BGEZ / BLZ for bounds checking af regd.
@@ -88,7 +89,7 @@ void arith_div(ProgramState *curr, uint16_t regd, int8_t dir) {
   } else {
     uint16_t temp = (uint16_t)curr->standard_registers[regd];
     uint16_t res = (temp >> 1) | (temp << 15);
-    curr->standard_registers[regd] = (int16_t)temp;
+    curr->standard_registers[regd] = (int16_t)res;
   }
 }
 void mem_exchange(ProgramState *curr, uint16_t regd, uint16_t rega) {
@@ -96,7 +97,7 @@ void mem_exchange(ProgramState *curr, uint16_t regd, uint16_t rega) {
   curr->standard_registers[rega] ^= curr->standard_registers[regd];
   curr->standard_registers[regd] ^= curr->standard_registers[rega];
 }
-void branch_bgez(ProgramState *curr, uint16_t regd, uint16_t offset) {
+void branch_bgez(ProgramState *curr, uint16_t regd, int16_t offset) {
   if (curr->standard_registers[regd] >= 0) {
     curr->br_register += offset;
   }
@@ -106,17 +107,17 @@ void branch_blz(ProgramState *curr, uint16_t regd, int16_t offset) {
     curr->br_register += offset;
   }
 }
-void branch_bevn(ProgramState *curr, uint16_t regd, uint16_t offset) {
+void branch_bevn(ProgramState *curr, uint16_t regd, int16_t offset) {
   if (curr->standard_registers[regd] % 2 == 0) {
     curr->br_register += offset;
   }
 }
-void branch_bodd(ProgramState *curr, uint16_t regd, uint16_t offset) {
+void branch_bodd(ProgramState *curr, uint16_t regd, int16_t offset) {
   if (abs(curr->standard_registers[regd] % 2) == 1) {
     curr->br_register += offset;
   }
 }
-void branch_bra(ProgramState *curr, uint16_t offset) {
+void branch_bra(ProgramState *curr, int16_t offset) {
   curr->br_register += offset;
 }
 void branch_rswb(ProgramState *curr, uint16_t regd) {
